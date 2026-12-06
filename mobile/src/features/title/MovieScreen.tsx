@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { Linking } from 'react-native';
+
+import { api } from '@/api/http';
 
 import { useProfile } from '@/api/profile';
 import type { TitleDetail } from '@/api/titles';
@@ -104,6 +108,17 @@ function MovieBody({ movie }: { movie: TitleDetail }) {
           backdropPath={movie.backdropPath}
         />
       ) : null}
+      <Pressable
+        style={{ padding: 16 }}
+        onPress={async () => {
+          try {
+            const res = await api<{ url: string }>(`/torrents/search?title=${encodeURIComponent(movie.title)}`);
+            if (res?.url) await Linking.openURL(res.url);
+          } catch {}
+        }}
+      >
+        <Text style={{ color: colors.accent ?? '#fff' }}>Télécharger le torrent</Text>
+      </Pressable>
       {belowFold ? <MovieMore movie={movie} libraryIds={libraryIds} /> : null}
     </>
   );

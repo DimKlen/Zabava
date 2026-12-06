@@ -49,18 +49,21 @@ public class CatalogController {
     private final TitleFacts facts;
     private final ProviderService providers;
     private final ProfileService profiles;
+    private final YggTorrentService ygg;
 
     public CatalogController(
             DiscoverService discover,
             TitleService titles,
             TitleFacts facts,
             ProviderService providers,
-            ProfileService profiles) {
+            ProfileService profiles,
+            YggTorrentService ygg) {
         this.discover = discover;
         this.titles = titles;
         this.facts = facts;
         this.providers = providers;
         this.profiles = profiles;
+        this.ygg = ygg;
     }
 
     @GetMapping("/search")
@@ -170,6 +173,15 @@ public class CatalogController {
     @GetMapping("/providers")
     public List<Provider> providers() {
         return providers.all();
+    }
+
+    /** URL de téléchargement du premier torrent Yggtorrent pour un titre (films). */
+    @GetMapping("/torrents/search")
+    public java.util.Map<String, String> torrentSearch(
+            @RequestParam @NotBlank @Size(max = 200) String title) {
+        String url = ygg.firstTorrentUrl(title);
+        if (url == null) throw ApiException.notFound("Aucun torrent trouvé");
+        return java.util.Map.of("url", url);
     }
 
     private Prefs prefs(CurrentUser user) {
