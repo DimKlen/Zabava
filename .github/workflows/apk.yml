@@ -18,7 +18,8 @@ jobs:
   apk:
     name: Build local et release
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # Deux architectures natives à compiler (arm64 et x86_64) : plus long qu'une seule.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: mobile
@@ -68,9 +69,10 @@ jobs:
       - name: Build local (preview, Android)
         env:
           GOOGLE_SERVICES_JSON: ${{ runner.temp }}/google-services.json
-          # Téléphone en arm64 seulement : environ deux fois moins de code natif à compiler
-          # (cet APK ne s'installe plus dans un émulateur x86_64).
-          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
+          # arm64 pour le téléphone, x86_64 pour la tablette Lenovo Yoga Book (processeur Intel)
+          # et l'émulateur. Un seul APK qui contient les deux ; Android prend la bonne au moment
+          # de l'installation.
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,x86_64
         run: eas build --profile preview --platform android --local --non-interactive --output zabava-${{ github.run_number }}.apk
 
       - name: Publier la release
